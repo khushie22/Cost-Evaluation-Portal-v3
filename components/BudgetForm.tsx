@@ -154,13 +154,7 @@ export default function BudgetForm({ onSubmit, isCalculating, onAvatarDerivedCha
       storageNumberOfDatabases: 1,
     };
 
-    onSubmit({
-      ...input,
-      minMinutesPerUser,
-      maxMinutesPerUser,
-      concurrentSessions5Percent,
-      concurrentSessions10Percent,
-    });
+    onSubmit(input);
   };
 
   return (
@@ -324,6 +318,31 @@ export default function BudgetForm({ onSubmit, isCalculating, onAvatarDerivedCha
                 </div>
               </div>
             </div>
+
+            {/* Total concurrent-minutes per day (8 h limit) */}
+            {(() => {
+              const avgConcurrency = (concurrentSessions5Percent + concurrentSessions10Percent) / 2;
+              const avgMinutesPerUser = (minMinutesPerUser + maxMinutesPerUser) / 2;
+              const totalConcurrentMinutesPerDay = Math.round(avgConcurrency * avgMinutesPerUser);
+              const limitMinutes = 480;
+              const isOverLimit = totalConcurrentMinutesPerDay > limitMinutes;
+              return (
+                <div
+                  className={`rounded-lg border-2 border-dashed px-3 py-2 text-xs ${
+                    isOverLimit
+                      ? 'bg-amber-50 border-amber-400 text-amber-900'
+                      : 'bg-[#FAF6F1] border-[#D4C8BC] text-[#4F4F4E]'
+                  }`}
+                >
+                  Total concurrent-minutes per day: <strong>{totalConcurrentMinutesPerDay}</strong> / {limitMinutes} (8 h)
+                  {isOverLimit && (
+                    <span className="block mt-1 font-medium text-[#8B0000]">
+                      Exceeds 8 h limit. Consider lowering concurrency or minutes per user.
+                    </span>
+                  )}
+                </div>
+              );
+            })()}
 
             {/* Avatar Provider Checkboxes */}
             <div>
